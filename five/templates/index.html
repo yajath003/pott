@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>All Tasks</h1>
+    
+    <div class="filters">
+        <form action="{{ url_for('index') }}" method="GET" class="search-form">
+            <input type="text" name="search" placeholder="Search tasks..." value="{{ keyword }}">
+            <button type="submit" class="btn btn-secondary">Search</button>
+        </form>
+        
+        <div class="sort-links">
+            <span>Sort by:</span>
+            <a href="{{ url_for('index', sort='status') }}" class="{% if sort_by == 'status' %}active{% endif %}">Status</a>
+            <a href="{{ url_for('index') }}" class="{% if not sort_by %}active{% endif %}">Default</a>
+        </div>
+    </div>
+</div>
+
+<div class="task-grid">
+    {% if tasks %}
+        {% for task in tasks %}
+            <div class="task-card">
+                <div class="task-header">
+                    <span class="status-badge {{ task.status.lower() }}">{{ task.status }}</span>
+                    <span class="task-id">#{{ task.task_id }}</span>
+                </div>
+                <h3>{{ task.title }}</h3>
+                <p class="description">{{ task.description }}</p>
+                <div class="task-actions">
+                    <a href="{{ url_for('update', task_id=task.task_id) }}" class="btn btn-sm btn-edit">Edit</a>
+                    <a href="{{ url_for('delete', task_id=task.task_id) }}" class="btn btn-sm btn-delete" onclick="return confirm('Are you sure?')">Delete</a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <p>No tasks found. Create one to get started!</p>
+            <a href="{{ url_for('create') }}" class="btn btn-primary">Add Task</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
